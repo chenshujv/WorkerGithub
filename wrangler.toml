@@ -1,0 +1,87 @@
+# GitHubM Edge Worker —— 一个 Worker、一个 index.js，同时提供三个入口：
+#   /gh/**                GitHub 原生出口网关（上游写死，不做开放代理）
+#   /v1/chat/completions  模型转发（SSE 原样透传）
+#   /v1/**                访问统计 /v1/hit · /v1/summary · /v1/export · /v1/achievements
+#
+# 部署：cd worker && npm install && npx wrangler deploy
+# 本地：npx wrangler dev --port 8787
+
+name = "githubm-edge"
+main = "index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# 多账号时固定账号，避免部署到默认账号
+# account_id = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+
+# 日志与指标：控制台 Workers → 你的 Worker → Logs / Metrics 可直接看
+[observability]
+enabled = true
+
+# ── Durable Object：额度（QuotaGuard）与统计（StatsCounter）────────────────
+# 两个类都由 index.js 末尾导出，迁移只许追加，不要改已有 tag。
+[[durable_objects.bindings]]
+name = "STATS"
+class_name = "StatsCounter"
+
+[[durable_objects.bindings]]
+name = "QUOTA"
+class_name = "QuotaGuard"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["StatsCounter"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["QuotaGuard"]
+
+# ── 默认额度变量 ──────────────────────────────────────────────────────────
+# 全部是字符串；写 "0" 表示该项不限制。
+# 点数口径：REST 读 1、REST 写 2、GraphQL 5、上传 3、下载 1；字节只算下载/上传。
+# 覆盖方式：改这里重新 deploy，或控制台 Variables 直接改（立刻生效，无需重新部署）。
+[vars]
+# GitHub 网关 · 单用户（按 GitHub 用户哈希）
+GATEWAY_DAILY_POINTS = "3000"
+GATEWAY_MINUTE_POINTS = "60"
+GATEWAY_DAILY_BYTES = "209715200"          # 200 MB
+
+# GitHub 网关 · 全站
+GATEWAY_GLOBAL_DAILY_POINTS = "300000"
+GATEWAY_GLOBAL_MINUTE_POINTS = "6000"
+GATEWAY_GLOBAL_DAILY_BYTES = "21474836480" # 20 GB
+
+# GitHub 网关 · 通用
+GATEWAY_ALLOWED_ORIGINS = "*"              # 逗号分隔 Origin；"*" 或留空=不限制
+GATEWAY_MAX_BODY_BYTES = "26214400"        # 单请求体 25 MB
+GATEWAY_TIMEOUT_MS = "30000"               # api / graphql 上游超时 30 s
+# GATEWAY_DISABLED = "1"                   # 打开即整体返回 503，一键回滚直连
+# GATEWAY_ALLOW_ANON_ASSETS = "1"          # 允许无 Token 拉下载类资源，默认关
+
+# 模型转发 · 单出口 IP
+LLM_DAILY_REQUESTS = "300"
+LLM_MINUTE_REQUESTS = "20"
+LLM_DAILY_BYTES = "209715200"              # 200 MB
+
+# 模型转发 · 全站
+LLM_GLOBAL_DAILY_REQUESTS = "20000"
+LLM_GLOBAL_MINUTE_REQUESTS = "1200"
+LLM_GLOBAL_DAILY_BYTES = "21474836480"     # 20 GB
+
+# custom 提供商允许的上游域名，逗号分隔；留空=禁用自定义上游
+ALLOWED_UPSTREAMS = ""
+
+# ── 可选：Workers AI 绑定（仅当要用 x-llm-provider: cloudflare）────────────
+# 不绑定也能正常跑其它 provider，只是 cloudflare 通道会返回 503。
+# [ai]
+# binding = "AI"
+
+# ── 可选：自定义域名（比 workers.dev 稳，也避开 1101 路由问题）──────────────
+# 域名需已托管在同一个 Cloudflare 账号下，custom_domain 会自动签发证书。
+# [[routes]]
+# pattern = "gh.example.com"
+# custom_domain = true
+
+# ── 定时清理：每天 03:17 (UTC) 清过期统计与分钟桶 ─────────────────────────
+[triggers]
+crons = ["17 3 * * *"]
