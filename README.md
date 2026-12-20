@@ -1,5 +1,7 @@
-# WorkerGithub
+# GithubM-Worker
 a github api app which work on worker and use worker's network to avoid somewhere's F**king network.
+Thanks to Project GithubM,Which our project based on.
+GithubM:https://github.com/qq5855144/GitHubM
 
 
 [中文](#zh) · [English](#en) · [Français](#fr) · [Русский](#ru)
