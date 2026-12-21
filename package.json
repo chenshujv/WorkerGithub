@@ -1,0 +1,14 @@
+{
+  "name": "githubm-edge",
+  "private": true,
+  "version": "2.0.0",
+  "description": "GitHubM 单文件 Worker：GitHub 出口网关 + 模型转发 + 访问统计",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "check": "wrangler deploy --dry-run"
+  },
+  "devDependencies": {
+    "wrangler": "^4.60.0"
+  }
+}

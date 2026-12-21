@@ -169,7 +169,6 @@ npx wrangler secret put STATS_SECRET   # ≥32 位随机串
 ### 方式一：wrangler（推荐）
 
 ```bash
-cd worker
 npm install
 npx wrangler secret put STATS_SECRET
 npx wrangler deploy
@@ -191,12 +190,11 @@ npx wrangler deploy
 ### 入口地址
 
 - 默认：`https://<name>.<子域>.workers.dev`
-- 该账号 `workers.dev` 返回 `1101` 时，两种绕法：绑自定义域（`[[routes]]` + `custom_domain = true`），或用 `stats-pages/` 的 Pages 项目做 Service Binding 透明转发
+- 该账号 `workers.dev` 返回 `1101` 时，两种绕法：绑自定义域（`[[routes]]` + `custom_domain = true`），或自己建一个 Pages 项目，用 Service Binding 指向本 Worker 做透明转发（本仓库不含这个 Pages 工程）
 
 ### 8. 本地运行
 
 ```bash
-cd worker
 npm install
 npx wrangler dev --port 8787
 ```
@@ -261,7 +259,7 @@ curl -s -H "Authorization: Bearer $GH_TOKEN" $BASE/gh/api/zen              # 200
 ### 14. 文件结构
 
 ```
-worker/
+/
 ├── index.js        # 全部逻辑；内部按注释分 7 段
 ├── wrangler.toml   # DO 绑定、迁移、cron、默认额度
 ├── package.json    # 只依赖 wrangler
@@ -429,7 +427,6 @@ The quota variables from section 4 live in `[vars]` in `wrangler.toml`, or can b
 ### Option 1: wrangler (recommended)
 
 ```bash
-cd worker
 npm install
 npx wrangler secret put STATS_SECRET
 npx wrangler deploy
@@ -451,12 +448,11 @@ Quotas and statistics require the two DO bindings and migrations from `wrangler.
 ### Entry address
 
 - Default: `https://<name>.<subdomain>.workers.dev`
-- If `workers.dev` on your account returns `1101`, either bind a custom domain (`[[routes]]` + `custom_domain = true`) or use the `stats-pages/` Pages project as a Service Binding pass-through
+- If `workers.dev` on your account returns `1101`, either bind a custom domain (`[[routes]]` + `custom_domain = true`) or create your own Pages project with a Service Binding pointing at this Worker (no Pages project is bundled here)
 
 ### 8. Running locally
 
 ```bash
-cd worker
 npm install
 npx wrangler dev --port 8787
 ```
@@ -521,7 +517,7 @@ curl -s -H "Authorization: Bearer $GH_TOKEN" $BASE/gh/api/zen              # 200
 ### 14. File layout
 
 ```
-worker/
+/
 ├── index.js        # all logic; internally split into 7 commented sections
 ├── wrangler.toml   # DO bindings, migrations, cron, default quotas
 ├── package.json    # depends on wrangler only
@@ -689,7 +685,6 @@ Les variables de quota de la section 4 se placent dans `[vars]` de `wrangler.tom
 ### Option 1 : wrangler (recommandé)
 
 ```bash
-cd worker
 npm install
 npx wrangler secret put STATS_SECRET
 npx wrangler deploy
@@ -711,12 +706,11 @@ Les quotas et les statistiques exigent les deux bindings DO et les migrations de
 ### Adresse d'entrée
 
 - Par défaut : `https://<name>.<sous-domaine>.workers.dev`
-- Si `workers.dev` renvoie `1101` sur votre compte, deux solutions : lier un domaine personnalisé (`[[routes]]` + `custom_domain = true`), ou utiliser le projet Pages `stats-pages/` comme relais via Service Binding
+- Si `workers.dev` renvoie `1101` sur votre compte, deux solutions : lier un domaine personnalisé (`[[routes]]` + `custom_domain = true`), ou créer votre propre projet Pages relié à ce Worker par Service Binding (aucun projet Pages n'est fourni ici)
 
 ### 8. Exécution locale
 
 ```bash
-cd worker
 npm install
 npx wrangler dev --port 8787
 ```
@@ -781,7 +775,7 @@ curl -s -H "Authorization: Bearer $GH_TOKEN" $BASE/gh/api/zen              # 200
 ### 14. Arborescence
 
 ```
-worker/
+/
 ├── index.js        # toute la logique ; 7 sections commentées
 ├── wrangler.toml   # bindings DO, migrations, cron, quotas par défaut
 ├── package.json    # dépend uniquement de wrangler
@@ -949,7 +943,6 @@ npx wrangler secret put STATS_SECRET   # >= 32 случайных символо
 ### Вариант 1: wrangler (рекомендуется)
 
 ```bash
-cd worker
 npm install
 npx wrangler secret put STATS_SECRET
 npx wrangler deploy
@@ -971,12 +964,11 @@ npx wrangler deploy
 ### Адрес входа
 
 - По умолчанию: `https://<name>.<субдомен>.workers.dev`
-- Если `workers.dev` в вашем аккаунте отдаёт `1101`, есть два пути: привязать собственный домен (`[[routes]]` + `custom_domain = true`) либо использовать проект Pages `stats-pages/` как прозрачную пересылку через Service Binding
+- Если `workers.dev` в вашем аккаунте отдаёт `1101`, есть два пути: привязать собственный домен (`[[routes]]` + `custom_domain = true`) либо создать свой проект Pages с Service Binding на этот Worker (проект Pages в репозиторий не входит)
 
 ### 8. Локальный запуск
 
 ```bash
-cd worker
 npm install
 npx wrangler dev --port 8787
 ```
@@ -1041,7 +1033,7 @@ curl -s -H "Authorization: Bearer $GH_TOKEN" $BASE/gh/api/zen              # 200
 ### 14. Структура файлов
 
 ```
-worker/
+/
 ├── index.js        # вся логика; внутри 7 прокомментированных секций
 ├── wrangler.toml   # привязки DO, миграции, cron, квоты по умолчанию
 ├── package.json    # зависит только от wrangler

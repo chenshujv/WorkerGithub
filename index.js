@@ -1234,6 +1234,19 @@ var STATS_PATHS = ["/v1/hit", "/v1/summary", "/v1/export", "/v1/achievements"];
 async function handleStatsRoute(request, env) {
   const url = new URL(request.url);
   if (request.method === "OPTIONS" && STATS_PATHS.includes(url.pathname)) return statsCors();
+  const isStatsPath = STATS_PATHS.includes(url.pathname);
+  if (isStatsPath && !env.STATS) {
+    return jsonResponse(
+      {
+        ok: false,
+        error: "stats_binding_missing",
+        message: "当前 Worker 没有绑定 STATS（StatsCounter），访问统计不可用；网关与模型转发不受影响。"
+      },
+      503,
+      request,
+      env
+    );
+  }
   if (url.pathname === "/v1/hit" && request.method === "POST") {
     return handleHit(request, env);
   }

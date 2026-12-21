@@ -3,8 +3,13 @@
 #   /v1/chat/completions  模型转发（SSE 原样透传）
 #   /v1/**                访问统计 /v1/hit · /v1/summary · /v1/export · /v1/achievements
 #
-# 部署：cd worker && npm install && npx wrangler deploy
-# 本地：npx wrangler dev --port 8787
+# 本仓库是「平铺」结构：index.js 与 wrangler.toml 都在根目录，没有 worker/ 子目录。
+# 部署（在仓库根目录执行，不要 cd）：
+#   npx wrangler deploy
+# 本地预览：
+#   npx wrangler dev --port 8787
+# 只想检查配置不真发出去：
+#   npx wrangler deploy --dry-run
 
 name = "githubm-edge"
 main = "index.js"
